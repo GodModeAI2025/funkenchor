@@ -96,7 +96,15 @@ dialog button{min-height:46px}
 .option>span{display:grid;gap:3px}
 .option small{font-weight:400;color:#cedced;line-height:1.45}
 .option[aria-pressed=true]{border-color:var(--mint);background:#173f4c}
-select,textarea{background:#091b32;border:1px solid var(--line);min-height:44px;border-radius:13px;padding:9px 13px;max-width:100%}
+#relaySetup{padding:10px 13px;border:1px solid var(--line);border-radius:16px;background:#0b1c3288}
+ #relaySetup>label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+ #useTurn{width:22px;height:22px;flex:none;margin:0}
+ #turnFields{gap:8px;padding:4px 0}
+ #turnFields label{font-size:14px}
+ #turnFields input{margin-top:4px;font-size:16px}
+ #relayError{color:#ffd2b5;margin-top:8px}
+ #relayError:empty{display:none}
+select,textarea,#turnFields input{background:#091b32;border:1px solid var(--line);min-height:44px;border-radius:13px;padding:9px 13px;max-width:100%}
 input{accent-color:var(--mint);min-height:36px;width:100%}
 textarea{width:100%;min-height:68px;font:14px/1.35 monospace;resize:vertical;display:block;margin-top:5px}
 label{font-weight:600}
@@ -718,8 +726,8 @@ function render(){
  $('#pause').hidden=!['listen','recall','adding'].includes(phase);
  $('#repeat').hidden=g.mode!=='practice'||phase!=='recall';
  $('#network').hidden=!online||phase==='offline';
- $('#network').innerHTML=icon('link')+'Verbunden · '+person(net.side);
- $('#network').setAttribute('aria-label','Verbunden als '+person(net.side)+' · Verbindung trennen');
+ $('#network').innerHTML=icon('link')+(net.relay?'TURN · ':'Direkt · ')+person(net.side);
+ $('#network').setAttribute('aria-label','Verbunden '+(net.relay?'über TURN':'direkt')+' als '+person(net.side)+' · Verbindung trennen');
  announce(head+'. '+status);
 }
 function mark(count,active){
@@ -829,7 +837,7 @@ $('#repeat').onclick=()=>{if(phase==='recall'&&game.mode==='practice'){unlock();
 $('#start').onclick=()=>{unlock();stage(prefs.slots[prefs.mode]||fresh(prefs.mode))};
 document.addEventListener('freeze',interrupt);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt()});
-window.addEventListener('pagehide',()=>{interrupt();if(net.pc)disconnect()});
+window.addEventListener('pagehide',()=>{interrupt();clearConnectionFields();if(net.pc)disconnect()});
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey)return;
  if(e.repeat&&dialog.open&&e.key==='Enter'){e.preventDefault();return}
@@ -852,7 +860,8 @@ function modal(title,content,close=true){
  $('#modalTitle').focus();window.getSelection()?.removeAllRanges();dialog.scrollTop=0;
 }
 function exitDialog(){
- if($('#netMessage')&&!net.live)closePeer();
+ clearConnectionFields();
+ if($('#netMessage')&&!net.live){closePeer();panel.replaceChildren()}
  if(phase==='result')cancel();
  dialog.close();
  if(phase==='offline')render();
@@ -932,7 +941,7 @@ function duetMenu(){
  <div class="column">
  ${option('local','screen','An einem Gerät',has?'Gespeicherte Staffel öffnen':'Gebt das Gerät nach jeder Ergänzung weiter.')}
  ${has?btn('new','Lokale Staffel neu beginnen','quiet'):''}
- ${option('remote','link','Zwei Geräte','Verbindet euch direkt per WebRTC im selben Netz.')}
+ ${option('remote','link','Zwei Geräte','Spielt direkt oder über euren eigenen TURN-Dienst.')}
  </div>${speedField()}`);
  setSpeed();$('#local').onclick=()=>{unlock();stage(has||fresh('local'))};
  if(has)$('#new').onclick=()=>replace('local');
@@ -981,10 +990,16 @@ for(const [id,fn] of Object.entries({options:chooseMode,settings,help,record:rec
  };
 }
 
-// Direkte Staffel. Person 1 entscheidet über den Spielstand. Die Gegenseite
+// WebRTC-Staffel. Person 1 entscheidet über den Spielstand. Die Gegenseite
 // berechnet bestätigte Züge erneut. Verbindungsdaten bleiben im Arbeitsspeicher.
 let net={side:0};
+function clearConnectionFields(){
+ for(const id of ['turnUrl','turnUser','turnPassword','input','output']){
+  const field=$('#'+id);if(field)field.value='';
+ }
+}
 function closePeer(){
+ clearConnectionFields();
  const old=net;net={side:old.side};
  clearTimeout(old.timeout);
  if(old.ch){old.ch.onmessage=old.ch.onclose=old.ch.onopen=old.ch.onerror=null;old.ch.close()}
@@ -992,37 +1007,84 @@ function closePeer(){
 }
 function disconnect(){
  closePeer();
+ if(dialog.open&&$('#netMessage')){dialog.close();panel.replaceChildren()}
  if(!game||game.mode!=='net')return;
  cancel();dialog.close();phase='offline';typed=[];render();
 }
-function connectMenu(){
+function connectMenu(retryRelay=false){
  closePeer();
  if(typeof RTCPeerConnection!=='function'||!window.crypto?.getRandomValues){
   modal('Direktspiel fehlt','<p>Dieser Browser unterstützt keine direkte Verbindung. Nutzt die lokale Staffel oder öffnet die Datei in einem aktuellen Browser mit WebRTC.</p>'+btn('back','Zurück'));
   $('#back').onclick=()=>game?exitDialog():duetMenu();return;
  }
  const canHost=!game||net.side===0,canJoin=!game||net.side===1,slot=prefs.slots.net;
- modal('Geräte verbinden',`<p>Öffnet Funkenchor auf beiden Geräten im selben Netz. Tauscht die Codes privat aus. Sie enthalten kurzfristige Verbindungsdaten und können Netzadressen zeigen.</p>
- <p>Nur Spielzüge und die gewählte Staffel werden direkt ausgetauscht. Keine Kamera, kein Mikrofon, kein Vermittlungsserver.</p>
+ modal('Geräte verbinden',`<p>Tauscht die Codes privat aus. Sie können Netzadressen zeigen. Im selben Netz könnt ihr zuerst die direkte Verbindung versuchen.</p>
+ <div id="relaySetup">
+ <label><input id="useTurn" type="checkbox" aria-controls="turnFields"> Eigenen TURN-Dienst nutzen</label>
+ <p class="note" id="relayHint">Falls es direkt nicht klappt, könnt ihr auf beiden Geräten ein eigenes Relay eintragen.</p>
+ <div id="turnFields" class="column" hidden>
+ <p>Nur über dieses Relay verbinden. Es sieht eure Netzadressen und leitet verschlüsselte Spieldaten weiter.</p>
+ <label>TURN-Adresse<input type="text" id="turnUrl" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="512" placeholder="turn:Host:Port"></label>
+ <label>Benutzername<input type="text" id="turnUser" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="512"></label>
+ <label>Passwort<input type="password" id="turnPassword" autocomplete="off" maxlength="1024"></label>
+ <p class="note">Gilt nur für diesen Versuch. Gebt die Daten auf beiden Geräten separat ein.</p>
+ </div>
+ <p id="relayError" role="alert"></p>
+ </div>
  <div class="column">
  ${canHost&&slot?option('restore','repeat','Staffel fortsetzen','Als Person 1 neu einladen · '+score(slot)+' geschafft'):''}
  ${canHost?option('invite','link','Neue Einladung','Person 1 · '+(slot?'Ersetzt bei Verbindung den alten Stand.':'Du beginnst das Spiel.')):''}
  ${canJoin?option('join','duet','Einladung annehmen','Person 2 · Antworte mit deinem eigenen Code.'):''}
  ${btn('back','Zurück','quiet')}</div>`);
+ const toggle=$('#useTurn');
+ toggle.onchange=()=>{
+  $('#turnFields').hidden=!toggle.checked;
+  $('#relayHint').hidden=toggle.checked;
+  $('#relayError').textContent='';
+  $('#relaySetup').append($('#relayError'));
+  if(!toggle.checked)clearConnectionFields();
+ };
+ if(retryRelay===true){toggle.checked=true;toggle.onchange()}
  if($('#restore'))$('#restore').onclick=()=>wizard(0,slot);
  if($('#invite'))$('#invite').onclick=()=>wizard(0,fresh('net'));
  if($('#join'))$('#join').onclick=()=>wizard(1);
  $('#back').onclick=()=>game?exitDialog():duetMenu();
 }
+function peerFromDialog(){
+ if(!$('#useTurn').checked)return new RTCPeerConnection({iceServers:[]});
+ const url=$('#turnUrl').value.trim(),username=$('#turnUser').value.trim(),credential=$('#turnPassword').value;
+ const reject=(id,message)=>{
+  $('#relayError').textContent=message;
+  const field=$('#'+id);
+  field.parentElement.after($('#relayError'));
+  field.focus();field.scrollIntoView({block:'center'});
+  return null;
+ };
+ const parts=/^turns?:(\[[0-9a-f:.]+\]|[a-z0-9.-]+)(?::([0-9]{1,5}))?(?:\?transport=(?:udp|tcp))?$/i.exec(url);
+ if(!parts||(parts[2]&&(+parts[2]<1||+parts[2]>65535)))
+  return reject('turnUrl','Gib nur die TURN-Adresse mit Host und optionalem Port ein. Zugangsdaten gehören in die separaten Felder.');
+ if(!username)return reject('turnUser','Gib den Benutzernamen für den TURN-Dienst ein.');
+ if(!credential)return reject('turnPassword','Gib das Passwort für den TURN-Dienst ein.');
+ try{
+  return new RTCPeerConnection({iceTransportPolicy:'relay',iceServers:[{urls:url,username,credential}]});
+ }catch{
+  return reject('turnUrl','Der Browser akzeptiert diese TURN-Konfiguration nicht. Prüfe Adresse und Transportart.');
+ }
+}
+const relayError='Das Relay konnte keine Verbindung herstellen. Prüft auf beiden Geräten Adresse, Port, Transportart und Zugangsdaten. Erstellt danach eine neue Einladung.';
 function failNet(message){
  if(net.live){disconnect();return}
+ const relay=net.relay;
  closePeer();
  if(!dialog.open||!$('#netMessage'))return;
+ if(relay)message=relayError;
  $('#netMessage').textContent=message;
  $('#apply').hidden=$('#out').hidden=$('#incoming').hidden=true;
+ $('#apply').onclick=$('#copy').onclick=null;
  $('#retry').hidden=false;
+ $('#retry').onclick=()=>connectMenu(relay);
 }
-const retryText='Kein direkter Datenkanal. Verbindet beide Geräte mit demselben lokalen Netz und erstellt eine neue Einladung. Blockiert das Netz lokale Verbindungen, nutzt die Staffel an einem Gerät.';
+const retryText='Kein direkter Datenkanal. Verbindet beide Geräte mit demselben lokalen Netz und erstellt eine neue Einladung. Beim erneuten Versuch könnt ihr auf beiden Geräten einen eigenen TURN-Dienst wählen oder an einem Gerät spielen.';
 function sendPacket(data){
  if(net.ch?.readyState!=='open'){failNet(retryText);return false}
  try{net.ch.send(JSON.stringify({...data,id:net.id}));return true}
@@ -1034,7 +1096,8 @@ function publish(move,actor){
  return sendPacket({type:'update',move,actor,rev:net.rev});
 }
 function beginNet(){
- clearTimeout(net.timeout);net.live=true;
+ clearTimeout(net.timeout);net.live=true;clearConnectionFields();
+ dialog.close();panel.replaceChildren();
  const state=net.initial;delete net.initial;
  stage(state);
 }
@@ -1078,6 +1141,9 @@ function attach(n,ch){
 function codeOf(n){
  const d=n.pc.localDescription;
  if(!d?.sdp.includes('a=candidate:'))throw Error();
+ // Nur die lokale Sitzungsbeschreibung wird kodiert. TURN-Zugänge
+ // gehören ausschließlich in die Konfiguration des eigenen Peers.
+ if(n.relay&&d.sdp.split(/\r?\n/).some(line=>line.startsWith('a=candidate:')&&!/\btyp relay\b/.test(line)))throw Error();
  return 'FC1.'+btoa(JSON.stringify({id:n.id,type:d.type,sdp:d.sdp}));
 }
 function readCode(str,expected){
@@ -1094,7 +1160,7 @@ async function gather(n,desc){
  await pc.setLocalDescription(desc);
  if(pc.iceGatheringState!=='complete'){
   await new Promise(resolve=>{
-   const timer=setTimeout(done,5500);
+   const timer=setTimeout(done,n.relay?10000:5500);
    function done(){clearTimeout(timer);pc.removeEventListener('icegatheringstatechange',check);resolve()}
    function check(){if(pc.iceGatheringState==='complete')done()}
    pc.addEventListener('icegatheringstatechange',check);
@@ -1111,9 +1177,16 @@ function timeoutNet(n){
  n.timeout=setTimeout(()=>{if(net===n&&!n.live)failNet(retryText)},n.side?180000:30000);
 }
 async function wizard(side,initial){
+ const relay=$('#useTurn').checked;
+ let pc;
+ try{pc=peerFromDialog()}catch{
+  $('#relayError').textContent='WebRTC ist in diesem Browser gesperrt. Nutzt die lokale Staffel.';return;
+ }
+ if(!pc)return;
  closePeer();unlock();
- const n=net={side,initial,rev:0,live:false};
+ const n=net={side,initial,rev:0,live:false,relay,pc};
  modal(side?'Einladung öffnen':'Einladen',`
+ <p class="note">${relay?'Über eigenes TURN-Relay':'Direkte Verbindung'} · ${person(side)}</p>
  <p id="netMessage" role="status">${side?'Füge den Code von Person 1 ein.':'Die Einladung wird vorbereitet …'}</p>
  <div id="out" class="column" hidden><label>${side?'Deine Antwort':'Deine Einladung'}<textarea id="output" readonly spellcheck="false"></textarea></label>${btn('copy','Code kopieren')}</div>
  <label id="incoming" ${side?'':'hidden'}>${side?'Einladung':'Antwort'} einfügen<textarea id="input" maxlength="64000" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
@@ -1122,7 +1195,6 @@ async function wizard(side,initial){
  ${btn('abort','Abbrechen','quiet')}`,false);
  $('#apply').hidden=!side;
  $('#abort').onclick=()=>{closePeer();exitDialog()};
- $('#retry').onclick=connectMenu;
  $('#copy').onclick=async()=>{
   const output=$('#output');output.focus();output.select();
   try{
@@ -1133,8 +1205,6 @@ async function wizard(side,initial){
   }
  };
  try{
-  n.pc=new RTCPeerConnection({iceServers:[]});
-  const pc=n.pc;
   pc.onconnectionstatechange=()=>{
    if(n===net&&['failed','disconnected','closed'].includes(pc.connectionState))failNet(retryText);
   };
@@ -1163,7 +1233,7 @@ async function wizard(side,initial){
     if(n===net&&!n.live)timeoutNet(n);
    }catch{if(n===net)failNet(retryText)}
   };
- }catch{if(n===net)failNet('Keine lokale Verbindung verfügbar. Prüfe WebRTC und den Zugriff auf das lokale Netzwerk oder spielt an einem Gerät.')}
+ }catch{if(n===net)failNet('Keine lokale Verbindung verfügbar. Prüfe den lokalen Netzwerkzugriff. Versucht es erneut mit einem eigenen TURN-Dienst oder spielt an einem Gerät.')}
 }
 load();render();alignBranches();
 </script>

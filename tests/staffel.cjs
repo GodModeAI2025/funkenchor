@@ -1,31 +1,38 @@
 const {open,launch,assert,click,wait,shot,status,errors}=require('./browser.cjs');
 const type=process.argv[2]||'chromium',other=process.argv[3]||type;
+let relay;
 async function copy(p){
- await p.waitForFunction(()=>document.querySelector('#output')?.value.startsWith('FC1.'),null,{timeout:8500});
+ await p.waitForFunction(()=>document.querySelector('#output')?.value.startsWith('FC1.')||document.querySelector('#retry')?.hidden===false,null,{timeout:12500});
+ if(await p.isVisible('#retry'))throw Error('Keine Einladung oder Antwort verfügbar');
  await click(p,'copy');
  const value=await p.evaluate(()=>window.clip);
- assert.equal(value,await p.locator('#output').inputValue());
+ assert.ok(value===await p.locator('#output').inputValue());
+ if(relay)await relay.inspect(p,value);
  return value;
 }
 async function connect(a,b,again){
+ if(relay)await relay.configureBefore(a,b,again);
  if(again)await click(a,'go');
  else{
   await click(a,'duet'); await click(a,'remote');
   await click(a,'invite');await click(a,'abort');assert.equal(await a.locator('dialog').isVisible(),false);
   await click(a,'duet');await click(a,'remote');
  }
+ if(relay)await relay.fill(a,0);
  await click(a,again?'restore':'invite');
  const invite=await copy(a);
- await click(b,'duet');await click(b,'remote');await click(b,'join');
+ await click(b,'duet');await click(b,'remote');if(relay)await relay.fill(b,1);await click(b,'join');
  await b.fill('#input','falscher Code');await click(b,'apply');
  assert.match(await b.innerText('#netMessage'),/passt nicht/);
  await b.fill('#input',invite);await click(b,'apply');
  const answer=await copy(b);
  await a.fill('#input',answer);await click(a,'apply');
  await Promise.all([a,b].map(p=>p.locator('#network').waitFor({state:'visible',timeout:12000})));
+ if(relay)await relay.verify(a,b);
  for(const p of [a,b])assert.doesNotMatch(await p.evaluate(()=>JSON.stringify(localStorage)),/FC1\.|candidate:|sdp|ice-pwd|fingerprint/);
 }
-async function run(){
+async function run(hooks){
+ relay=hooks;
  const x=await launch(type),y=await launch(other);
  let a,b;
  try{
@@ -49,6 +56,7 @@ async function run(){
   await b.keyboard.press('3');await wait(a,'Du bist dran');await wait(b,'Du wartest');
   await shot(a,'Staffel-A-2');
   await click(a,'go');await wait(a,'Jetzt nachspielen');await a.keyboard.press('3');
+  if(relay)await relay.verify(a,b,true);
   await click(b,'network');await click(b,'leave');
   await wait(a,'Getrennt');
   console.log('Züge hin und zurück, Rollen, Abbruch, keine Verbindungsdaten im Speicher');
@@ -66,10 +74,12 @@ async function run(){
   await click(a,'again');await wait(b,'Ton ergänzen');await wait(a,'Du wartest');
   await b.keyboard.press('2');await wait(a,'Du bist dran');
   await click(a,'go');await wait(a,'Jetzt nachspielen');await a.keyboard.press('2');await wait(a,'Ton ergänzen');
+  if(relay)await relay.verify(a,b,true);
   await click(a,'stop');await click(a,'forget');await wait(b,'Getrennt');
   await click(b,'go');await click(b,'back');await click(b,'stop');await click(b,'leave');
   assert.deepEqual(errors,[]);console.log('PASS · Reconnect mit 3,3, Vergleich nach Fehlton und Revanche mit Startwechsel');
- }catch(e){console.error(await status(a),await status(b));throw e}
+  }catch(e){if(!relay)console.error(await status(a),await status(b));throw e}
  finally{await x.close();if(x!==y)await y.close()}
 }
-run().catch(e=>{console.error(e);process.exitCode=1});
+module.exports=run;
+if(require.main===module)run().catch(e=>{console.error(e);process.exitCode=1});

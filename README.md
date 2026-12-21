@@ -25,13 +25,21 @@ Du hast für jede Antwort beliebig viel Zeit. Beim ersten Fehlton kannst du die 
 
 ## Zwei Geräte
 
-1. Öffnet die Datei in beiden Browsern und wählt **Zu zweit → Zwei Geräte**. Nutzt möglichst dasselbe lokale Netz.
+1. Öffnet die Datei in beiden Browsern und wählt **Zu zweit → Zwei Geräte**. Nutzt für den direkten Weg möglichst dasselbe lokale Netz. Für TURN aktiviert ihr vor dem Austausch auf beiden Geräten **Eigenen TURN-Dienst nutzen**.
 2. Person 1 wählt **Neue Einladung** oder **Staffel fortsetzen** und gibt den Einladungscode privat an Person 2 weiter.
 3. Person 2 wählt **Einladung annehmen**, fügt den Code ein und klickt auf **Antwort erstellen**. Den Antwortcode gibt sie an Person 1 zurück.
 4. Person 1 fügt die Antwort ein und wählt **Verbinden**. Sobald die Spielansicht erscheint, nennt sie auf jedem Gerät die eigene Rolle. Nur die aktive Seite kann spielen. Person 1 steuert nach dem Ergebnis die Revanche oder das Endlosspiel.
 5. Bei Trennung verwirft der Browser die Verbindung. Person 1 wählt **Neu verbinden → Staffel fortsetzen**. Tauscht zwei frische Codes aus. Nach einem Neuladen führt der Weg über „Zu zweit“. Der letzte bestätigte Stand von Person 1 gilt. Eine angefangene Antwort wird neu vorgespielt.
 
-Teilt Codes nur mit der vorgesehenen Person. Sie enthalten kurzfristige Verbindungsdaten und können lokale Netzadressen offenlegen. Wenn das Kopieren gesperrt ist, nutze den markierten Text und das Kopiermenü des Systems. Lösche den Code anschließend bei Bedarf aus der Zwischenablage. Verbindungsaufbau und Spielzüge laufen über WebRTC ohne vorgegebene STUN- oder TURN-Server. Netzisolation, Adressfilter oder fehlende lokale Namensauflösung können den direkten Austausch verhindern. Dann könnt ihr die lokale Staffel wählen. Die unterstützten Browser und Testgrenzen stehen im [Prüfnachweis](NACHWEIS.md).
+Teilt Codes nur mit der vorgesehenen Person. Sie enthalten kurzfristige Verbindungsdaten und können lokale Netzadressen offenlegen. Wenn das Kopieren gesperrt ist, nutze den markierten Text und das Kopiermenü des Systems. Lösche den Code anschließend bei Bedarf aus der Zwischenablage. Verbindungsaufbau und Spielzüge laufen über WebRTC ohne vorgegebene STUN- oder TURN-Server. Netzisolation, Adressfilter oder fehlende lokale Namensauflösung können den direkten Austausch verhindern. Ihr könnt dann ein eigenes Relay nutzen oder die lokale Staffel wählen.
+
+### Wenn die direkte Verbindung scheitert
+
+Wählt **Neu versuchen** und auf beiden Geräten **Eigenen TURN-Dienst nutzen**. Tragt jeweils die TURN-Adresse eures Dienstes, Benutzername und Passwort ein. Gebt die Adresse im Format `turn:Host:Port` oder `turns:Host:Port` an. Wenn der eigene Dienst es verlangt, kann die Adresse mit `?transport=udp` oder `?transport=tcp` enden. Zugangsdaten gehören ausschließlich in die separaten Felder.
+
+Erstellt danach eine neue Einladung und eine neue Antwort. Bei einer unterbrochenen Staffel wählt Person 1 **Neu verbinden**, trägt die Angaben ein und wählt **Staffel fortsetzen**. Die Verbindungstaste zeigt auf größeren Bildschirmen die lokale Auswahl „TURN“ oder „Direkt“. Bei fehlendem Zugang prüft Adresse, Transportart und Gültigkeit der Zugangsdaten.
+
+Mit aktivierter Option verwendet das Gerät ausschließlich das gewählte Relay. Dieses sieht Netzadressen und leitet die verschlüsselten Daten weiter. Die App hat keinen voreingestellten Server. Sie behält die TURN-Zugangsdaten nur im Arbeitsspeicher für den aktuellen Versuch. Sie schreibt sie weder in die Codes noch in den Spielstand oder Protokolle. Ein externer Passwortmanager und die Protokollierung eures eigenen Dienstes liegen außerhalb der App. Der [Prüfnachweis](NACHWEIS.md) nennt die getesteten Browser und Grenzen.
 
 ## Pause und Speicherung
 
