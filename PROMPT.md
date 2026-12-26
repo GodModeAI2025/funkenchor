@@ -16,6 +16,8 @@ Ein heller Saum, ein kurzer Ring und ein Punkt am Namen markieren die klingende 
 
 ## Wiederholbare Prüfung
 
+Prüfe auch das Querformat mit der Safari-Leiste und dem Displayausschnitt auf beiden Seiten. Im Querformat richten sich Figuren und ihre Sprunghöhe nach der sichtbaren Höhe mit eingeblendeter Browserleiste. Die Taste „Zu zweit“ bleibt unter Nox frei. Auf breiten, flachen Anzeigen stehen die Optionen neben dem Start.
+
 Eine Folge anhören, im Üben mit W wiederholen und beim nächsten Einsatz das Fenster wechseln. Fortsetzen, die richtige Figur anspielen und eine Staffel mit Übergabe auswerten.
 
 Mit eingerichteter Testumgebung laufen `node tests/spiel.cjs`, `node tests/spiel.cjs webkit`, `node tests/staffel.cjs`. Die [Architektur](docs/ARCHITEKTUR.md) nennt die verwendeten Bausteine und die Grenzen der Prüfung.

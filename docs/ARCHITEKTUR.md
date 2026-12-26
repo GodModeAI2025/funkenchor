@@ -2,6 +2,8 @@
 
 ## Grafik und Steuerung · 26. Dezember 2026
 
+Im Querformat richten sich Figuren und ihre Sprunghöhe nach der sichtbaren Höhe mit eingeblendeter Browserleiste. Die Taste „Zu zweit“ bleibt unter Nox frei. Auf breiten, flachen Anzeigen stehen die Optionen neben dem Start.
+
 SVG und CSS zeigen dieselbe Stimme, für die Web Audio den Ton spielt. Der Zeitplan der Folge bleibt unabhängig vom visuellen Effekt. Ein Fensterwechsel räumt die aktive Wiedergabe auf.
 
 Beim Wechsel von vier Spalten auf zwei muss die Pfeilnavigation dem sichtbaren Raster folgen. Ein Fensterwechsel unterbricht die Folge. Die Wiederholung bleibt dem Üben vorbehalten.

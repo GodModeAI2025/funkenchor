@@ -2,7 +2,7 @@
 
 > **Aktuelle Fassung vom 26. Dezember 2026** · [Bedienung und Bildvergleich](PROMPT.md) · [Umsetzung und Tests](docs/ARCHITEKTUR.md)
 >
-> SHA-256 der aktuellen `index.html` ist `fc974b4ebb01a12e08ceec7282501095e30781acdfb8104a1ff63bee348fee25`.
+> SHA-256 der aktuellen `index.html` ist `7ec2609680ce20e4c3000929bafd928b9be34ad5962ffdbe0ba3736b6f12af95`.
 >
 > Die Messwerte und Netzwerktests im ursprünglichen Bericht unten gelten für den damaligen Stand.
 
