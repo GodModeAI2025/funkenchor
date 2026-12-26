@@ -44,7 +44,12 @@ h1{font-size:clamp(64px,min(9.4vw,12.4vh),134px);letter-spacing:-.043em;font-wei
 .creature{width:var(--size);overflow:visible;aspect-ratio:1;pointer-events:none;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--tint) 33%,transparent));transform-origin:50% 88%;transition:transform .19s ease-out}
 .twig{position:absolute;top:0;left:50%;width:var(--size);aspect-ratio:1;overflow:visible;pointer-events:none;transform:translateX(-50%);z-index:-1}
 .singer:before{content:"";position:absolute;top:0;width:130%;height:90%;z-index:-2;background:radial-gradient(closest-side,var(--tint),transparent);opacity:.21;pointer-events:none;transition:opacity .22s}
-.singer.on:before{opacity:.72}
+.singer.on:before{opacity:.94}
+.singer.on .burst{animation:echo .5s ease-out both}
+@keyframes echo{from{transform:scale(.75);opacity:1}to{transform:scale(1.17);opacity:.2}}
+.singer .burst{transform-origin:100px 100px;opacity:.76}
+.singer.on .tag:after{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.singer:focus-visible .tag{outline:2px solid #fff4bf;outline-offset:3px}
 .singer.on .creature{transform:translateY(-7%) scale(1.08);filter:drop-shadow(0 0 13px var(--tint)) brightness(1.17)}
 .singer.on .leaf{animation:sway .48s ease-out;transform-origin:50% 85%}
 .singer .sing,.singer.on .rest{display:none}
@@ -134,7 +139,7 @@ label{font-weight:600}
  header{inset:max(8px,env(safe-area-inset-top)) 10px auto}
  .tools{gap:5px}
  #record{padding:0 11px}
- #record span{display:none}
+ #record span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  #intro,#phase{padding:0 8px 8px}
  h1{font-size:min(15.7vw,74px)}
  .moon{width:146px;height:41px}
@@ -171,7 +176,7 @@ label{font-weight:600}
  header{inset:4px 6px auto}
  .tools{gap:2px}
  #record{padding:0 9px}
- #record span,.moon,#tip,#options svg:first-child{display:none}
+ .moon,#tip,#options svg:first-child{display:none}
  h1{font-size:min(10vh,7vw)}
  #intro,#phase{padding:0 0 3px}
  #intro p,#status{font-size:14px;margin:0}
@@ -223,7 +228,7 @@ label{font-weight:600}
 <main>
 <canvas aria-hidden="true"></canvas><div id="sky" aria-hidden="true"></div>
 <header>
-<button id="record" aria-label="Bestwerte anzeigen"><span>Bestwert</span><b>0</b></button>
+<button id="record"><span>Bestwert</span><b>0</b></button>
 <div class="tools">
 <button id="sound" class="round" aria-label="Ton ausschalten"></button>
 <button id="settings" class="round" aria-label="Einstellungen"></button>
@@ -243,7 +248,7 @@ label{font-weight:600}
 <section id="phase" hidden><div id="eyebrow"></div><h2 id="heading"></h2><p id="status"></p><div id="steps" aria-hidden="true"></div></section>
 <div id="stage" role="group" aria-label="Die vier Waldstimmen"></div>
 <section id="actions" class="stack">
-<p id="tip">Tippe die Glühwesen zur Klangprobe an.</p>
+<p id="tip">Klangprobe per Tipp oder mit 1–4.</p>
 <div class="row"><button id="start" class="primary">Spiel starten</button><button id="duet">Zu zweit</button></div>
 <button id="options"></button>
 </section>
@@ -252,7 +257,7 @@ label{font-weight:600}
 <div class="row"><button id="go" class="primary"></button><button id="repeat">Wiederholen</button><button id="pause">Pause</button><button id="stop">Stopp</button></div>
 <button id="network" hidden></button>
 </section>
-<a id="repo" class="round quiet" href="https://github.com/GodModeAI2025/funkenchor" target="_blank" rel="noopener noreferrer" aria-label="Privates Projekt auf GitHub" title="Privates GitHub-Projekt"></a>
+<a id="repo" class="round quiet" href="https://github.com/GodModeAI2025/funkenchor" target="_blank" rel="noopener noreferrer" aria-label="Projekt auf GitHub" title="Projekt auf GitHub"></a>
 <p role="status" id="alert"></p>
 <div id="live" role="status" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
 </main>
@@ -331,6 +336,7 @@ function sprite(v,i){
  <svg id="${id}" class="creature" viewBox="0 0 200 200" aria-hidden="true">
  <defs>
  <radialGradient id="body${i}" cx=".43" cy=".35" r=".72"><stop stop-color="${v.c}"/><stop offset=".62" stop-color="${v.mid}"/><stop offset="1" stop-color="${v.deep}"/></radialGradient>
+ <radialGradient id="rim${i}" cx=".48" cy=".4" r=".61"><stop offset=".55" stop-color="${v.mid}" stop-opacity="0"/><stop offset=".86" stop-color="${v.ink}" stop-opacity=".19"/><stop offset="1" stop-color="${v.c}" stop-opacity=".65"/></radialGradient>
  <linearGradient id="light${i}" x2="0" y2="1"><stop stop-color="#fffef0"/><stop offset="1" stop-color="${v.c}"/></linearGradient>
  <style>
  #${id} .body{fill:url(#body${i});stroke:${v.c};stroke-width:2.4;stroke-linejoin:round}
@@ -339,7 +345,10 @@ function sprite(v,i){
  #${id} .white{fill:#fffde0}
  #${id} .line{stroke:${v.c};stroke-linecap:round;stroke-width:3;fill:none}
  </style></defs>
+ <g class="sing"><g class="burst" fill="none" stroke="${v.c}"><circle cx="100" cy="100" r="95" stroke-width="2.4"/><circle cx="100" cy="100" r="102" stroke-dasharray="3 15" stroke-width="4" stroke-linecap="round"/></g></g>
+ <ellipse cx="100" cy="172" rx="38" ry="7" fill="#04122c" opacity=".57"/>
  ${behind}<path d="${v.shape}" class="body"/>${v.pattern}
+ <path d="${v.shape}" fill="url(#rim${i})"/>
  ${pair(`<ellipse cx="77" cy="169" rx="12" ry="6" class="dark"/><ellipse cx="77" cy="167" rx="11" ry="5" class="shine"/>
  <ellipse cx="65" cy="115" rx="9" ry="4" fill="#ff737f" opacity=".58"/>
  <g class="rest"><ellipse cx="78" cy="104" rx="${i===2?11:7}" ry="${i===2?12:9}" fill="${v.ink}"/><circle cx="76" cy="101" r="2.9" fill="#fff"/><circle cx="81" cy="108" r="1.3" fill="${v.c}"/></g>
@@ -349,12 +358,19 @@ function sprite(v,i){
  <g class="sing"><ellipse cx="100" cy="115" rx="6" ry="8" fill="${v.ink}"/><path d="M159 24L168 10M173 38L191 31M37 26L26 11" stroke="#fff9db" stroke-width="4" stroke-linecap="round"/></g>
  </svg><span class="tag"><kbd>${i+1}</kbd>${v.name}</span>`;
 }
+let pressed=null;
 const singers=cast.map((v,i)=>{
  const b=document.createElement('button');
  b.className='singer'; b.style.setProperty('--tint',v.c); b.style.setProperty('--y',v.y);
  b.innerHTML=sprite(v,i);
- b.setAttribute('aria-label',(i+1)+' · '+v.name+' · '+v.mark+' · '+v.note);
- b.setAttribute('aria-keyshortcuts',i+1); b.onclick=()=>hit(i);
+ b.setAttribute('aria-description',v.mark+' · '+v.note);
+ b.setAttribute('aria-keyshortcuts',i+1);
+ b.onpointerdown=e=>{if(e.isPrimary&&e.button===0&&!b.disabled)pressed=b};
+ b.onpointercancel=()=>{pressed=null};
+ b.onclick=e=>{
+  if(!e.detail||pressed===b)hit(i);
+  pressed=null;
+ };
  $('#stage').append(b);
  return b;
 });
@@ -396,6 +412,11 @@ function forest(){
  ctx.fillRect(0,0,w,h);
  blob(w*.5,h*.25,w*.38,h*.45,'#4e539f50');
  blob(w*.5,h*.6,w*.34,h*.17,'#e0bbdc66');
+ // Mondschein zwischen den Ästen und ein schmaler Lichtpfad im Wasser.
+ const moon=Math.min(w*.04,h*.04);
+ blob(w*.5,h*.56,moon*3,moon*3,'#ffdea478');
+ dot(w*.5,h*.56,moon,'#ffedcd');
+ dot(w*.5+moon*.4,h*.56-moon*.32,moon*.89,'#8e8cab');
  for(let i=0;i<w*h/2400;i++){
   const x=rand()*w,y=rand()*h*.56,s=rand()**3*1.35+.3;
   ctx.globalAlpha=.35+rand()*.65;
@@ -423,6 +444,11 @@ function forest(){
  ctx.fillStyle=gradient(0,horizon,0,h,[[0,'#61839a'],[.21,'#294a68'],[.76,'#0b1c34'],[1,'#071323']]);
  ctx.fillRect(0,horizon,w,h-horizon);
  blob(w*.5,horizon,w*.16,h*.16,'#e7d6ef7d');
+ for(let i=0;i<36;i++){
+  const y=horizon+h*.255*(i/36)**1.6;
+  ctx.fillStyle=i%2?'#ffebc979':'#fbd08d52';
+  ctx.fillRect(w*.5+Math.cos(i*13.7)*moon*.48-moon*.34,y,moon*(1+Math.sin(i)*.66),1.1);
+ }
  for(let j=0;j<330;j++){
   const y=rand()*.33,d=rand()-.5;
   ctx.fillStyle=Math.abs(d)<.12?'#f1daea59':'#9dbdd32b';
@@ -608,6 +634,7 @@ function silence(){
  voices.clear();
 }
 function cancel(){
+ pressed=null;
  generation++;
  for(const t of timers)clearTimeout(t);
  timers.clear();silence();clearLight();
@@ -684,7 +711,7 @@ function overview(){
  updateVolume();
  const id=game?.mode||prefs.mode;
  $('#record b').textContent=prefs.best[id];
- $('#record').setAttribute('aria-label','Bestwerte anzeigen · '+names[id]+', '+prefs.best[id]);
+ $('#record').setAttribute('aria-description','Bestwerte anzeigen · '+names[id]);
  $('#options').innerHTML=icon(prefs.mode==='solo'?'cup':'leaf')+names[prefs.mode]+' · '+speeds[prefs.speed]+icon('arrow');
  const slot=prefs.slots[prefs.mode];
  $('#start').innerHTML=icon('play')+(slot?(result(slot)?'Ergebnis':'Fortsetzen'):'Spiel starten');
@@ -698,7 +725,7 @@ function render(){
  const available=home||phase==='recall'||phase==='adding';
  for(const b of singers)b.disabled=!available;
  if(home){
-  $('#tip').innerHTML=icon('note')+'Tippe die Glühwesen zur Klangprobe an.';
+  $('#tip').innerHTML=icon('note')+'Klangprobe per Tipp oder mit 1–4.';
   return;
  }
  const g=game,n=g.seq.length,team=duo(g),online=g.mode==='net';
@@ -710,7 +737,7 @@ function render(){
   adding:['Ton ergänzen',(online?'Du':who)+' · Wähle eine Stimme',n?'Richtig! Ergänze einen Ton, dann wechselt ihr.':'Schenk dem Chor seinen ersten Ton.'],
   ready:[online?'Du bist dran':who+' ist dran','Hör zu und spiel die Folge nach.',online?'Danach ergänzt du einen Ton.':'Gerät weitergeben. Danach kommt ein neuer Ton dazu.'],
   listen:['Gut zuhören','Der Chor holt Luft …',team?(online?'Du spielst':who+' spielt')+' gleich nach.':'Merke dir die Reihenfolge.'],
-  recall:['Jetzt nachspielen',typed.length+' von '+n+' Tönen',team?(online?'Du':who)+' · Spiele die Folge nach.':'Tippe die Stimmen in der richtigen Reihenfolge an.'],
+  recall:['Jetzt nachspielen',typed.length+' von '+n+' Tönen',team?(online?'Du':who)+' · Spiele die Folge nach.':'Tippe die Stimmen der Reihe nach an oder drücke 1–4.'],
   hold:['Pause','Die Melodie wartet auf dich.',g.act==='add'?'Wähle danach einen neuen Ton.':'Beim Fortsetzen hörst du die Folge von vorn.'],
   wait:['Du wartest',who+(g.act==='add'?' ergänzt einen Ton.':' spielt die Folge nach.'),'Ihr spielt gemeinsam. Es gibt kein Zeitlimit.'],
   good:['Genau richtig!',score(g)+' geschafft','Die Melodie wächst um einen Ton.'],
@@ -724,6 +751,8 @@ function render(){
  $('#go').hidden=!['ready','hold','offline','result'].includes(phase);
  $('#go').innerHTML=icon(phase==='offline'?'link':'play')+({ready:'Melodie anhören',hold:'Fortsetzen',offline:'Neu verbinden',result:'Ergebnis'}[phase]||'');
  $('#pause').hidden=!['listen','recall','adding'].includes(phase);
+ $('#repeat').setAttribute('aria-keyshortcuts','W');
+ $('#repeat').title='Wiederholen (W)';
  $('#repeat').hidden=g.mode!=='practice'||phase!=='recall';
  $('#network').hidden=!online||phase==='offline';
  $('#network').innerHTML=icon('link')+(net.relay?'TURN · ':'Direkt · ')+person(net.side);
@@ -837,14 +866,29 @@ $('#repeat').onclick=()=>{if(phase==='recall'&&game.mode==='practice'){unlock();
 $('#start').onclick=()=>{unlock();stage(prefs.slots[prefs.mode]||fresh(prefs.mode))};
 document.addEventListener('freeze',interrupt);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt()});
+window.addEventListener('blur',()=>{
+ pressed=null;
+ if(game&&game.mode!=='net'&&!dialog.open)interrupt();
+});
 window.addEventListener('pagehide',()=>{interrupt();clearConnectionFields();if(net.pc)disconnect()});
 document.addEventListener('keydown',e=>{
- if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
  if(e.repeat&&dialog.open&&e.key==='Enter'){e.preventDefault();return}
  if(dialog.open)return;
  if(e.repeat&&(/^[1-4pPmM]$/.test(e.key)||['Enter',' '].includes(e.key))){e.preventDefault();return}
+ const i=singers.indexOf(e.target);
+ if(i>=0&&['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Home','End'].includes(e.key)){
+  e.preventDefault();
+  const columns=getComputedStyle($('#stage')).display==='grid'?2:4;
+  const step={ArrowLeft:-1,ArrowRight:1,ArrowDown:columns,ArrowUp:-columns,Home:-i,End:3-i};
+  singers[Math.max(0,Math.min(3,i+step[e.key]))].focus({preventScroll:true});
+  return;
+ }
  if(/^[1-4]$/.test(e.key)){e.preventDefault();hit(Number(e.key)-1)}
  else if(e.key.toLowerCase()==='m')mute();
+ else if(e.key.toLowerCase()==='w'&&phase==='recall'&&game?.mode==='practice'){
+  e.preventDefault();if(!e.repeat)$('#repeat').click();
+ }
  else if(game&&(e.key.toLowerCase()==='p'||e.key==='Escape')){
   if(phase==='hold')resume();else interrupt();
  }
@@ -925,7 +969,7 @@ function help(){
  modal('So spielt ihr',`<p><strong>Solo</strong> · Höre und sieh zu. Wenn „Jetzt nachspielen“ erscheint, tippe die Glühwesen in derselben Reihenfolge an. Pro Runde kommt ein zufälliger Ton dazu. Auch dieselbe Stimme kann gleich wieder singen.</p>
  <p><strong>Ziel</strong> · Schaffe acht Runden und spiele auf Wunsch endlos weiter. Beim Üben kannst du jederzeit während deiner Antwort die Folge erneut hören. Die Bestwerte zählen vollständige Runden.</p>
  <p><strong>Staffel</strong> · Eine Person wählt den ersten Ton. Die andere hört die Folge, spielt sie nach und fügt einen Ton hinzu. Dann wechselt ihr. Ihr gewinnt und verliert zusammen.</p>
- <p><strong>Tastatur</strong> · 1 bis 4 für die Stimmen, P für Pause und Fortsetzen, M für Ton, Esc zum Schließen. Mit Tab und Eingabe erreichst du die Schaltflächen.</p>
+ <p><strong>Tastatur</strong> · Drücke 1 bis 4 für die Stimmen oder wähle mit Tab und den Pfeilen und bestätige mit Enter. P pausiert und setzt fort. Beim Üben spielt W die Folge noch einmal vor. M schaltet den Ton um und Esc schließt ein Fenster oder pausiert das Spiel.</p>
  <p>${cast.map((v,i)=>label(i)+' · '+v.mark+' · '+v.note).join('<br>')}</p>
  <p class="note">Du kannst ohne Ton spielen. Die Namen, Ziffern und Zeichen erscheinen im Takt. Wähle für eine längere Ansage das ruhige Tempo.</p>${btn('done','Verstanden','primary')}`);
  $('#done').onclick=exitDialog;

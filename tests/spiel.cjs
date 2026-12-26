@@ -44,6 +44,11 @@ async function play(){
   console.log(type,b.version());
   p=await open(b,{hasTouch:true});
   await player(p);
+  await p.locator('.singer').first().focus();
+  await p.keyboard.press('ArrowRight');
+  assert.equal(await p.evaluate(()=>document.activeElement.getAttribute('aria-keyshortcuts')),'2');
+  await p.keyboard.press('End');
+  assert.equal(await p.evaluate(()=>document.activeElement.getAttribute('aria-keyshortcuts')),'4');
   assert.equal(await p.evaluate(()=>typeof audio),'undefined');
   await shot(p,type+'-Start');
   await p.locator('.singer').nth(1).tap();await later(p,200);
@@ -59,7 +64,7 @@ async function play(){
   console.log('PASS · Probeton, Touch ohne Doppelauslösung, M, stumm mit Licht, Lautstärke, Regeln, Rekorde');
   await options(p,'practice');
   await click(p,'start');await key(p,4);
-  await wait(p,'Jetzt nachspielen');await click(p,'repeat');await wait(p,'Gut zuhören');
+  await wait(p,'Jetzt nachspielen');await key(p,'w');await wait(p,'Gut zuhören');
   await p.locator('.singer.on').first().waitFor();await click(p,'pause');
   await wait(p,'Pause');await later(p,1300);
   assert.equal(await p.locator('.on').count(),0);
@@ -67,6 +72,8 @@ async function play(){
   await key(p,'p');await wait(p,'Gut zuhören');
   await click(p,'settings');await p.selectOption('#tempo','1');await click(p,'done');await wait(p,'Pause');
   await click(p,'go');await wait(p,'Jetzt nachspielen');
+  await p.evaluate(()=>window.dispatchEvent(new Event('blur')));await wait(p,'Pause');
+  await key(p,'p');await wait(p,'Jetzt nachspielen');
   const first=await p.evaluate(()=>notes.at(-1));await key(p,first);
   await wait(p,'Genau richtig!');
   assert.equal((await read(p)).best.practice,1);assert.equal((await read(p)).best.solo,0);

@@ -2,6 +2,8 @@
 
 Öffne **[index.html](index.html)** per Doppelklick in einem aktuellen Browser. Die Datei enthält Spiel, Anleitung, Grafik und Klang. Für Solo und die Staffel an einem Gerät kannst du offline bleiben. Du brauchst weder ein Konto noch einen Build.
 
+[Jetzt spielen](https://godmodeai2025.github.io/funkenchor/) · [**Spielszene als GIF** · 4,0 s](Bilder/spiel.gif) · [Vorher und nachher](PROMPT.md#bildvergleich) · [Steuerung](PROMPT.md#bedienung) · [Architektur](docs/ARCHITEKTUR.md)
+
 ## Die erste Melodie
 
 Auf der Lichtung kannst du alle vier Stimmen ausprobieren. Wähle **Spiel starten**. Solange „Gut zuhören“ zu sehen ist, spielt der Chor vor. Bei „Jetzt nachspielen“ bist du dran. Tippe die Figuren der Reihe nach an oder spiele mit den Zifferntasten. Dasselbe Wesen kann zweimal direkt nacheinander singen. Zwischen zwei Tönen erlischt das Licht.
@@ -49,6 +51,6 @@ Beim Verbergen des Fensters oder einer Audio-Unterbrechung pausiert eine laufend
 
 ## Herkunft und Nutzung
 
-Für dieses Projekt entstanden die vier Glühwesen, Zeichen, Zweige, der Canvas-Nachtwald, die SVG-Symbole, Texte und die Klänge aus vier sanft ein- und ausklingenden Sinusanteilen je Stimme. Das Spiel nutzt eingebaute Browserfunktionen und die vor Ort verfügbaren Systemschriften. Es enthält keine zugekauften oder heruntergeladenen Grafiken, Schriftdateien, Samples, Musikstücke oder Laufzeitbibliotheken. Der Verweis auf [das private Projekt](https://github.com/GodModeAI2025/funkenchor) öffnet GitHub erst auf Wunsch. Es gibt keine Analyse- oder Werbedienste.
+Für dieses Projekt entstanden die vier Glühwesen, Zeichen, Zweige, der Canvas-Nachtwald, die SVG-Symbole, Texte und die Klänge aus vier sanft ein- und ausklingenden Sinusanteilen je Stimme. Das Spiel nutzt eingebaute Browserfunktionen und die vor Ort verfügbaren Systemschriften. Es enthält keine zugekauften oder heruntergeladenen Grafiken, Schriftdateien, Samples, Musikstücke oder Laufzeitbibliotheken. Der Verweis auf [das Projekt](https://github.com/GodModeAI2025/funkenchor) öffnet GitHub erst auf Wunsch. Es gibt keine Analyse- oder Werbedienste.
 
-Die Freigabe für die übergebenen Inhalte steht in [LIZENZ.md](LIZENZ.md). Die Browserprüfungen im privaten Repository verwenden das separat bereitgestellte Playwright. Im Spielpaket wird es nicht benötigt.
+Die Freigabe für die übergebenen Inhalte steht in [LIZENZ.md](LIZENZ.md). Die Browserprüfungen im Repository verwenden das separat bereitgestellte Playwright. Im Spielpaket wird es nicht benötigt.

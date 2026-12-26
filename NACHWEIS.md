@@ -1,5 +1,11 @@
 # Funkenchor · TURN-Nachtest am 21. Dezember 2026
 
+> **Aktuelle Fassung vom 26. Dezember 2026** · [Bedienung und Bildvergleich](PROMPT.md) · [Umsetzung und Tests](docs/ARCHITEKTUR.md)
+>
+> SHA-256 der aktuellen `index.html` ist `fc974b4ebb01a12e08ceec7282501095e30781acdfb8104a1ff63bee348fee25`.
+>
+> Die Messwerte und Netzwerktests im ursprünglichen Bericht unten gelten für den damaligen Stand.
+
 Lokale Einzeldatei `index.html` mit SHA-256 `3c35f2197a97fe5482a5c556ab9bc1e0afcf833c7b5a3715b59dcecd8953dc0c`. Der [frühere Direktnachweis](DIREKT-1f9f536.md) gehört zum Stand `1f9f536` und bleibt separat erhalten.
 
 ## Über ein eigenes Relay gespielt
